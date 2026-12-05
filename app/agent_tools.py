@@ -20,7 +20,7 @@ def list_categories() -> dict:
     return {"status": "ok", "categories": cats}
 
 
-def search_products(query: str = "", category: str = "", max_price: float = 0) -> dict:
+def search_products(query: str = "", category: str = "", max_price: float = 0.0) -> dict:
     """Search the store catalog.
 
     Args:

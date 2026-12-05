@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     ddb_orders_table: str = "cartpilot-orders"
     ddb_carts_table: str = "cartpilot-carts"
     google_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     storage_backend: str = "local"  # "local" or "dynamodb"
     local_db_path: str = "local_db.json"
 
