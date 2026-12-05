@@ -1,0 +1,122 @@
+[
+  {
+    "id": "p001",
+    "name": "Redmi Note 13 5G",
+    "brand": "Xiaomi",
+    "category": "Smartphones",
+    "price": 17999,
+    "rating": 4.3,
+    "specs": "6.67in AMOLED, 108MP camera, 5000mAh",
+    "stock": 25
+  },
+  {
+    "id": "p002",
+    "name": "Samsung Galaxy M35",
+    "brand": "Samsung",
+    "category": "Smartphones",
+    "price": 19499,
+    "rating": 4.2,
+    "specs": "6.6in AMOLED, 50MP camera, 6000mAh",
+    "stock": 25
+  },
+  {
+    "id": "p003",
+    "name": "realme Narzo 70 Pro",
+    "brand": "realme",
+    "category": "Smartphones",
+    "price": 16999,
+    "rating": 4.1,
+    "specs": "6.67in AMOLED, 50MP Sony camera, 5000mAh",
+    "stock": 25
+  },
+  {
+    "id": "p004",
+    "name": "boAt Rockerz 450",
+    "brand": "boAt",
+    "category": "Headphones",
+    "price": 1499,
+    "rating": 4.0,
+    "specs": "Bluetooth 5.0, 15h battery, on-ear",
+    "stock": 25
+  },
+  {
+    "id": "p005",
+    "name": "Sony WH-CH520",
+    "brand": "Sony",
+    "category": "Headphones",
+    "price": 3990,
+    "rating": 4.4,
+    "specs": "Bluetooth 5.2, 50h battery, on-ear",
+    "stock": 25
+  },
+  {
+    "id": "p006",
+    "name": "JBL Tune 760NC",
+    "brand": "JBL",
+    "category": "Headphones",
+    "price": 6999,
+    "rating": 4.3,
+    "specs": "Active noise cancelling, 50h battery",
+    "stock": 25
+  },
+  {
+    "id": "p007",
+    "name": "HP 15s Laptop",
+    "brand": "HP",
+    "category": "Laptops",
+    "price": 42990,
+    "rating": 4.1,
+    "specs": "Ryzen 5, 16GB RAM, 512GB SSD, 15.6in FHD",
+    "stock": 25
+  },
+  {
+    "id": "p008",
+    "name": "Lenovo IdeaPad Slim 3",
+    "brand": "Lenovo",
+    "category": "Laptops",
+    "price": 39990,
+    "rating": 4.2,
+    "specs": "Core i5 12th Gen, 8GB RAM, 512GB SSD",
+    "stock": 25
+  },
+  {
+    "id": "p009",
+    "name": "Noise ColorFit Pro 5",
+    "brand": "Noise",
+    "category": "Smartwatches",
+    "price": 3499,
+    "rating": 4.0,
+    "specs": "1.85in AMOLED, BT calling, 7-day battery",
+    "stock": 25
+  },
+  {
+    "id": "p010",
+    "name": "Fire-Boltt Ninja Call",
+    "brand": "Fire-Boltt",
+    "category": "Smartwatches",
+    "price": 1299,
+    "rating": 3.8,
+    "specs": "1.69in display, BT calling, 100 sports modes",
+    "stock": 25
+  },
+  {
+    "id": "p011",
+    "name": "Prestige Induction Cooktop",
+    "brand": "Prestige",
+    "category": "Home",
+    "price": 2199,
+    "rating": 4.2,
+    "specs": "2000W, auto-off, push button",
+    "stock": 25
+  },
+  {
+    "id": "p012",
+    "name": "Philips Air Fryer HD9200",
+    "brand": "Philips",
+    "category": "Home",
+    "price": 6495,
+    "rating": 4.5,
+    "specs": "4.1L, 1400W, rapid air technology",
+    "stock": 25
+  }
+]
