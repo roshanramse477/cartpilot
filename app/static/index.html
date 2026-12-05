@@ -147,7 +147,10 @@ async function api(path, opts = {}) {
   }
   return data;
 }
-function fmt(text) { return esc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>'); }
+function fmt(text) {
+  return esc(text).split('\n').map(l => { const m = l.match(/^\s*[*-]\s+(.*)$/); return m ? '• ' + m[1] : l; })
+    .join('<br>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
+}
 
 /* ---------- navigation ---------- */
 function show(v) {

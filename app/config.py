@@ -5,7 +5,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     app_env: str = "local"
-    aws_region: str = "ap-south-1"
+    aws_region: str = "ap-southeast-2"
     ddb_products_table: str = "cartpilot-products"
     ddb_orders_table: str = "cartpilot-orders"
     ddb_carts_table: str = "cartpilot-carts"
