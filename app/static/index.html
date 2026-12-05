@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CartPilot – AI Shopping Assistant</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1b1f2a;--muted:#667085;--line:#e4e7ec;--brand:#4f46e5;--brand-d:#4338ca;--ok:#12805c;--warn:#b54708;--err:#b42318;--chip:#eef2ff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#181c2e;--text:#eef0f6;--muted:#9aa3b8;--line:#2a3050;--brand:#818cf8;--brand-d:#6366f1;--ok:#3ccf9a;--warn:#f5a04d;--err:#ff7b72;--chip:#232850}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--card);border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;flex:1}
+header label{font-size:12px;color:var(--muted)}
+header input{width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+main{flex:1;overflow-y:auto;padding:12px 12px 16px;max-width:760px;width:100%;margin:0 auto}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;padding:10px 4px;border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;position:relative}
+nav button .ic{display:block;font-size:20px}
+nav button.on{color:var(--brand);font-weight:600}
+.badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--err);color:#fff;border-radius:10px;font-size:11px;padding:0 6px;min-width:18px}
+.view{display:none}.view.on{display:block}
+button.btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:15px;cursor:pointer}
+button.btn:hover{background:var(--brand-d)}
+button.btn:disabled{opacity:.5;cursor:not-allowed}
+button.ghost{background:none;color:var(--brand);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+input,select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.muted{color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;align-items:center}
+.row.sp{justify-content:space-between}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:90%;z-index:20}
+#toast.show{opacity:1}#toast.err{background:var(--err)}
+/* chat */
+#msgs{display:flex;flex-direction:column;gap:8px;min-height:40vh}
+.b{max-width:88%;padding:9px 12px;border-radius:14px;word-wrap:break-word}
+.b.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+.b.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.b.bad{align-self:flex-start;background:transparent;border:1px solid var(--err);color:var(--err)}
+.tools{margin-top:6px;display:flex;gap:4px;flex-wrap:wrap}
+.tool{background:var(--chip);color:var(--brand);font-size:11px;padding:2px 8px;border-radius:10px}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--muted);animation:bl 1s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.sugg button{background:var(--chip);color:var(--brand);border:0;border-radius:16px;padding:7px 12px;font-size:13px;cursor:pointer}
+#chatform{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding-top:8px}
+#chatform input{flex:1}
+/* shop */
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.filters input:first-child{grid-column:1/-1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.p h3{margin:0 0 2px;font-size:15px}
+.price{font-size:18px;font-weight:700}
+.stars{color:#f59e0b;font-size:13px}
+.p .specs{font-size:12.5px;color:var(--muted);margin:6px 0;min-height:34px}
+.cmp{font-size:13px;display:flex;gap:6px;align-items:center;margin-top:8px}
+#cmpbar{position:sticky;bottom:0;display:none;background:var(--brand);color:#fff;border-radius:12px;padding:10px 14px;margin-top:8px}
+#cmpbar.on{display:flex;justify-content:space-between;align-items:center}
+#cmpbar button{background:#fff;color:var(--brand);border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600}
+dialog{border:0;border-radius:16px;padding:16px;max-width:96vw;width:640px;background:var(--card);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+td.win{color:var(--ok);font-weight:700}
+/* orders */
+.tl{display:flex;gap:4px;margin:10px 0 2px}
+.tl div{flex:1;text-align:center;font-size:10.5px;color:var(--muted)}
+.tl i{display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:4px}
+.tl .done i{background:var(--ok)}.tl .done{color:var(--ok);font-weight:600}
+.pill{font-size:12px;padding:2px 10px;border-radius:10px;background:var(--chip);color:var(--brand)}
+.pill.ok{background:rgba(18,128,92,.15);color:var(--ok)}
+.confirm{border:1px solid var(--warn);border-radius:12px;padding:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛒 CartPilot</h1>
+  <label for="uid">User</label><input id="uid" maxlength="30" autocomplete="off">
+</header>
+
+<main>
+  <section id="v-chat" class="view on">
+    <div id="msgs" aria-live="polite"></div>
+    <div class="sugg" id="sugg"></div>
+    <form id="chatform"><input id="chatin" placeholder="Ask me to find, compare or order…" autocomplete="off" maxlength="500"><button class="btn" id="sendbtn">Send</button></form>
+  </section>
+
+  <section id="v-shop" class="view">
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search products or brands">
+      <select id="cat"><option value="">All categories</option></select>
+      <input id="maxp" type="number" min="0" inputmode="numeric" placeholder="Max price ₹">
+    </div>
+    <div id="grid" class="grid"></div>
+    <div id="cmpbar"><span id="cmptxt"></span><button id="cmpbtn">Compare</button></div>
+  </section>
+
+  <section id="v-cart" class="view"><div id="cartbox"></div></section>
+
+  <section id="v-orders" class="view">
+    <div class="row" style="margin-bottom:10px"><input id="trackid" placeholder="Track by order ID (ORD-…)" style="flex:1"><button class="btn" id="trackbtn">Track</button></div>
+    <div id="tracked"></div>
+    <div class="row sp" style="margin:6px 0"><strong>My orders</strong><button class="ghost" id="refresh">Refresh</button></div>
+    <div id="orderlist"></div>
+  </section>
+</main>
+
+<nav>
+  <button data-v="chat" class="on"><span class="ic">💬</span>Assistant</button>
+  <button data-v="shop"><span class="ic">🛍️</span>Shop</button>
+  <button data-v="cart"><span class="ic">🧺</span>Cart<span class="badge" id="badge" hidden>0</span></button>
+  <button data-v="orders"><span class="ic">📦</span>Orders</button>
+</nav>
+
+<dialog id="dlg"><div id="dlgbody"></div><div class="row sp" style="margin-top:12px"><span class="muted">Green = best in that row</span><button class="ghost" id="dlgclose">Close</button></div></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rupee = n => '₹' + Number(n).toLocaleString('en-IN');
+const store = {
+  get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+let user = store.get('cp_user', 'roshan');
+let session = store.get('cp_session_' + user, 's' + Math.random().toString(36).slice(2, 8));
+store.set('cp_session_' + user, session);
+let products = [], picked = new Set(), view = 'chat', pollTimer = null, lastMsg = '';
+
+function toast(msg, err) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.className = '', 3200);
+}
+async function api(path, opts = {}) {
+  let res;
+  try { res = await fetch('/api' + path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts)); }
+  catch (e) { throw new Error('Cannot reach the server. Check your connection.'); }
+  let data = null; try { data = await res.json(); } catch (e) {}
+  if (!res.ok) {
+    let d = data && data.detail; if (Array.isArray(d)) d = d.map(x => x.msg).join(', ');
+    throw new Error(d || 'Request failed (' + res.status + ')');
+  }
+  return data;
+}
+function fmt(text) { return esc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>'); }
+
+/* ---------- navigation ---------- */
+function show(v) {
+  view = v;
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'shop' && !products.length) loadProducts();
+  if (v === 'cart') loadCart();
+  clearInterval(pollTimer);
+  if (v === 'orders') { loadOrders(); pollTimer = setInterval(loadOrders, 15000); }
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+
+/* ---------- user ---------- */
+$('#uid').value = user;
+$('#uid').onchange = e => {
+  const v = e.target.value.trim().replace(/[^\w.-]/g, '');
+  if (!v) { e.target.value = user; return; }
+  user = v; e.target.value = v; store.set('cp_user', v);
+  session = store.get('cp_session_' + v, 's' + Math.random().toString(36).slice(2, 8)); store.set('cp_session_' + v, session);
+  $('#msgs').innerHTML = ''; greet(); refreshCartBadge();
+  if (view === 'cart') loadCart(); if (view === 'orders') loadOrders();
+  toast('Switched to ' + v);
+};
+
+/* ---------- chat ---------- */
+function bubble(cls, html) { const d = document.createElement('div'); d.className = 'b ' + cls; d.innerHTML = html; $('#msgs').appendChild(d); d.scrollIntoView({ block: 'end' }); return d; }
+function greet() {
+  bubble('bot', 'Hi! I am CartPilot. I can <strong>find</strong>, <strong>compare</strong>, <strong>order</strong> and <strong>track</strong> products for you.');
+  $('#sugg').innerHTML = ['Best headphones under ₹4000', 'Compare Sony WH-CH520 and boAt Rockerz 450', 'Show my cart', 'Where is my order?']
+    .map(s => '<button type="button">' + esc(s) + '</button>').join('');
+  $('#sugg').querySelectorAll('button').forEach(b => b.onclick = () => sendChat(b.textContent));
+}
+async function sendChat(text) {
+  text = text.trim(); if (!text) return;
+  lastMsg = text; $('#sugg').innerHTML = '';
+  bubble('me', fmt(text)); $('#chatin').value = '';
+  $('#sendbtn').disabled = true; $('#chatin').disabled = true;
+  const wait = bubble('bot', '<span class="dots"><span></span><span></span><span></span></span>');
+  try {
+    const r = await api('/chat', { method: 'POST', body: JSON.stringify({ user_id: user, session_id: session, message: text }) });
+    wait.innerHTML = fmt(r.reply) + (r.tools_used && r.tools_used.length ? '<div class="tools">' + [...new Set(r.tools_used)].map(t => '<span class="tool">🔧 ' + esc(t) + '</span>').join('') + '</div>' : '');
+    if ((r.tools_used || []).some(t => /cart|order/.test(t))) { refreshCartBadge(); }
+  } catch (e) {
+    wait.className = 'b bad'; wait.innerHTML = esc(e.message) + ' <button class="ghost" id="retry" style="margin-left:6px;padding:3px 10px">Retry</button>';
+    $('#retry').onclick = () => { wait.remove(); sendChat(lastMsg); };
+  } finally { $('#sendbtn').disabled = false; $('#chatin').disabled = false; $('#chatin').focus(); }
+}
+$('#chatform').onsubmit = e => { e.preventDefault(); sendChat($('#chatin').value); };
+
+/* ---------- shop ---------- */
+async function loadProducts() {
+  const p = new URLSearchParams();
+  if ($('#q').value.trim()) p.set('q', $('#q').value.trim());
+  if ($('#cat').value) p.set('category', $('#cat').value);
+  if ($('#maxp').value) p.set('max_price', $('#maxp').value);
+  $('#grid').innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    const r = await api('/products?' + p);
+    products = r.items;
+    if ($('#cat').options.length === 1) {
+      [...new Set(products.map(x => x.category))].sort().forEach(c => $('#cat').add(new Option(c, c)));
+    }
+    renderGrid();
+  } catch (e) { $('#grid').innerHTML = '<div class="empty">' + esc(e.message) + '<br><br><button class="ghost" onclick="loadProducts()">Try again</button></div>'; }
+}
+function stars(r) { return '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r)) + ' ' + r.toFixed(1); }
+function renderGrid() {
+  if (!products.length) { $('#grid').innerHTML = '<div class="empty" style="grid-column:1/-1">No products match your filters.</div>'; return; }
+  $('#grid').innerHTML = products.map(p => `
+    <div class="card p"><h3>${esc(p.name)}</h3><div class="muted">${esc(p.brand)} · ${esc(p.category)}</div>
+      <div class="stars">${stars(p.rating)}</div><div class="specs">${esc(p.specs)}</div>
+      <div class="row sp"><span class="price">${rupee(p.price)}</span><span class="muted">${p.stock > 0 ? p.stock + ' left' : 'Out of stock'}</span></div>
+      <button class="btn" style="width:100%;margin-top:8px" data-add="${p.id}" ${p.stock < 1 ? 'disabled' : ''}>Add to cart</button>
+      <label class="cmp"><input type="checkbox" data-cmp="${p.id}" ${picked.has(p.id) ? 'checked' : ''}> Compare</label></div>`).join('');
+  $('#grid').querySelectorAll('[data-add]').forEach(b => b.onclick = () => addToCart(b.dataset.add, b));
+  $('#grid').querySelectorAll('[data-cmp]').forEach(c => c.onchange = () => {
+    if (c.checked) { if (picked.size >= 3) { c.checked = false; toast('You can compare up to 3 products', true); return; } picked.add(c.dataset.cmp); }
+    else picked.delete(c.dataset.cmp);
+    cmpBar();
+  });
+  cmpBar();
+}
+function cmpBar() {
+  $('#cmpbar').classList.toggle('on', picked.size > 0);
+  $('#cmptxt').textContent = picked.size + ' selected' + (picked.size < 2 ? ' (pick at least 2)' : '');
+  $('#cmpbtn').disabled = picked.size < 2;
+}
+$('#cmpbtn').onclick = async () => {
+  const items = [];
+  for (const id of picked) { let p = products.find(x => x.id === id); if (!p) { try { p = await api('/products/' + id); } catch (e) {} } if (p) items.push(p); }
+  const best = (f, min) => { const v = items.map(f); const t = min ? Math.min(...v) : Math.max(...v); return v.map(x => x === t); };
+  const cheap = best(p => p.price, true), rate = best(p => p.rating, false);
+  const row = (label, cells) => '<tr><th>' + label + '</th>' + cells.join('') + '</tr>';
+  $('#dlgbody').innerHTML = '<h3 style="margin-top:0">Compare</h3><div class="tablewrap"><table>' +
+    row('', items.map(p => '<td><strong>' + esc(p.name) + '</strong></td>')) +
+    row('Price', items.map((p, i) => '<td class="' + (cheap[i] ? 'win' : '') + '">' + rupee(p.price) + '</td>')) +
+    row('Rating', items.map((p, i) => '<td class="' + (rate[i] ? 'win' : '') + '">' + p.rating.toFixed(1) + ' / 5</td>')) +
+    row('Brand', items.map(p => '<td>' + esc(p.brand) + '</td>')) +
+    row('Specs', items.map(p => '<td>' + esc(p.specs) + '</td>')) +
+    row('Stock', items.map(p => '<td>' + p.stock + '</td>')) + '</table></div>';
+  $('#dlg').showModal();
+};
+$('#dlgclose').onclick = () => $('#dlg').close();
+let deb; ['q', 'maxp'].forEach(id => $('#' + id).oninput = () => { clearTimeout(deb); deb = setTimeout(loadProducts, 300); });
+$('#cat').onchange = loadProducts;
+
+/* ---------- cart ---------- */
+async function addToCart(pid, btn) {
+  btn.disabled = true;
+  try { const c = await api('/cart', { method: 'POST', body: JSON.stringify({ user_id: user, product_id: pid, qty: 1 }) }); setBadge(c); toast('Added to cart'); }
+  catch (e) { toast(e.message, true); } finally { btn.disabled = false; }
+}
+function setBadge(c) { const n = c.items.reduce((a, i) => a + i.qty, 0); $('#badge').textContent = n; $('#badge').hidden = n === 0; }
+async function refreshCartBadge() { try { setBadge(await api('/cart/' + encodeURIComponent(user))); } catch (e) {} }
+async function loadCart() {
+  $('#cartbox').innerHTML = '<div class="empty">Loading…</div>';
+  try { renderCart(await api('/cart/' + encodeURIComponent(user))); }
+  catch (e) { $('#cartbox').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+}
+function renderCart(c) {
+  setBadge(c);
+  if (!c.items.length) { $('#cartbox').innerHTML = '<div class="empty">Your cart is empty.<br><br><button class="btn" onclick="show(\'shop\')">Browse products</button></div>'; return; }
+  $('#cartbox').innerHTML = c.items.map(i => `<div class="card row sp"><div><strong>${esc(i.name)}</strong><div class="muted">${rupee(i.price)} × ${i.qty}</div></div>
+    <div class="row"><strong>${rupee(i.subtotal)}</strong><button class="ghost" data-rm="${i.product_id}" aria-label="Remove ${esc(i.name)}">✕</button></div></div>`).join('') +
+    `<div class="card row sp"><strong>Total</strong><strong class="price">${rupee(c.total)}</strong></div>
+     <button class="btn" id="placebtn" style="width:100%">Place order</button><div id="confirmbox"></div>`;
+  $('#cartbox').querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
+    try { renderCart(await api('/cart/' + encodeURIComponent(user) + '/' + b.dataset.rm, { method: 'DELETE' })); } catch (e) { toast(e.message, true); }
+  });
+  $('#placebtn').onclick = () => {
+    $('#placebtn').hidden = true;
+    $('#confirmbox').innerHTML = `<div class="confirm"><strong>Confirm order of ${rupee(c.total)}?</strong><div class="row" style="margin-top:10px"><button class="btn" id="yes">Yes, place order</button><button class="ghost" id="no">Cancel</button></div></div>`;
+    $('#no').onclick = () => { $('#confirmbox').innerHTML = ''; $('#placebtn').hidden = false; };
+    $('#yes').onclick = async () => {
+      $('#yes').disabled = true;
+      try { const o = await api('/orders', { method: 'POST', body: JSON.stringify({ user_id: user }) }); toast('Order ' + o.order_id + ' placed ✅'); refreshCartBadge(); products = []; show('orders'); }
+      catch (e) { toast(e.message, true); $('#yes').disabled = false; }
+    };
+  };
+}
+
+/* ---------- orders ---------- */
+function orderCard(o) {
+  const done = o.status === 'Delivered';
+  return `<div class="card"><div class="row sp"><strong>${esc(o.order_id)}</strong><span class="pill ${done ? 'ok' : ''}">${esc(o.status)}</span></div>
+    <div class="muted">${new Date(o.created_at).toLocaleString()} · ${rupee(o.total)}</div>
+    <div style="margin:6px 0;font-size:14px">${o.items.map(i => esc(i.name) + ' × ' + i.qty).join(', ')}</div>
+    <div class="tl">${o.timeline.map(t => '<div class="' + (t.done ? 'done' : '') + '"><i></i>' + esc(t.stage) + '</div>').join('')}</div></div>`;
+}
+async function loadOrders() {
+  try {
+    const r = await api('/orders?user_id=' + encodeURIComponent(user));
+    $('#orderlist').innerHTML = r.items.length ? r.items.map(orderCard).join('') : '<div class="empty">No orders yet.</div>';
+  } catch (e) { $('#orderlist').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+}
+$('#refresh').onclick = loadOrders;
+$('#trackbtn').onclick = async () => {
+  const id = $('#trackid').value.trim(); if (!id) { toast('Enter an order ID', true); return; }
+  try { $('#tracked').innerHTML = orderCard(await api('/orders/' + encodeURIComponent(id.toUpperCase()))); }
+  catch (e) { $('#tracked').innerHTML = ''; toast(e.message, true); }
+};
+
+greet(); refreshCartBadge();
+</script>
+</body>
+</html>
