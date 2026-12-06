@@ -2,10 +2,10 @@ pipeline {
   agent any
   options { timestamps(); disableConcurrentBuilds(); timeout(time: 30, unit: 'MINUTES') }
   environment {
-    AWS_REGION = 'ap-southeast-2'
-    ECR_REPO   = 'cartpilot'
-    SERVICE    = 'cartpilot'
-    IMAGE_TAG  = "${BUILD_NUMBER}"
+    AWS_REGION   = 'ap-southeast-2'
+    ECR_REPO     = 'cartpilot'
+    IMAGE_TAG    = "${BUILD_NUMBER}"
+    GEMINI_MODEL = 'gemini-3.5-flash-lite'
   }
   stages {
     stage('Checkout') { steps { checkout scm } }
@@ -41,17 +41,23 @@ pipeline {
 
     stage('Deploy') {
       steps {
-        sh '''
-          ARN=$(aws apprunner list-services --region $AWS_REGION \
-            --query "ServiceSummaryList[?ServiceName=='$SERVICE'].ServiceArn | [0]" --output text)
-          if [ -z "$ARN" ] || [ "$ARN" = "None" ]; then
-            echo "App Runner service not created yet. Create it once in the console, then re-run this job."
-            exit 0
-          fi
-          aws apprunner start-deployment --service-arn "$ARN" --region $AWS_REGION
-        '''
+        withCredentials([string(credentialsId: 'gemini-api-key', variable: 'GOOGLE_API_KEY')]) {
+          sh '''
+            docker rm -f cartpilot-app >/dev/null 2>&1 || true
+            docker run -d --name cartpilot-app --restart unless-stopped -p 80:8080 \
+              -e APP_ENV=prod -e STORAGE_BACKEND=dynamodb -e AWS_REGION=$AWS_REGION \
+              -e GEMINI_MODEL=$GEMINI_MODEL -e GOOGLE_API_KEY="$GOOGLE_API_KEY" \
+              $ECR_REPO:$IMAGE_TAG
+            for i in $(seq 1 20); do
+              if curl -fsS http://localhost/health; then echo; echo "Deployed build $IMAGE_TAG"; exit 0; fi
+              sleep 3
+            done
+            docker logs cartpilot-app --tail 50
+            exit 1
+          '''
+        }
       }
     }
   }
-  post { always { sh 'docker image prune -f || true' } }
+  post { always { sh 'docker image prune -af --filter "until=1h" || true' } }
 }
