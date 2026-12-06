@@ -16,6 +16,8 @@ CartPilot is an AI agent that recommends products, compares prices, places order
 | Track | `track_order` and `list_my_orders` show a 5 stage timeline |
 | Web app | Assistant chat, Shop with filters and compare, Cart, Orders (mobile friendly) |
 
+
+
 ## Architecture
 ```mermaid
 flowchart LR
