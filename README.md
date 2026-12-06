@@ -122,3 +122,4 @@ Jenkins polls GitHub every 2 minutes (`H/2 * * * *`). Each new commit runs these
 - No API keys or passwords are committed to the repo; `.env` is in `.gitignore`.
 - The Gemini key lives only in Jenkins credentials and in the running container's environment.
 - SSH and Jenkins are not open to the public internet.
+- Demo run.
